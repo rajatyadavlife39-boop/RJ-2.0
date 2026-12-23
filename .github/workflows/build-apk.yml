@@ -17,15 +17,35 @@ jobs:
         with:
           gradle-version: wrapper
 
-      - name: Prepare environment and debug keystore
+      - name: Accept Android SDK licenses and prepare env
         run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ -n "$SDK_DIR" ] && [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          fi
           [ -f .env ] || cp .env.example .env
-          [ -f debug.keystore ] || keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Debug"
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              tr -d '\r\n ' < debug.keystore.base64 | base64 -d > debug.keystore
+              echo "Restored debug.keystore from debug.keystore.base64"
+            else
+              keytool -genkeypair -keystore debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Debug"
+              echo "::warning::debug.keystore.base64 not found; generated a new debug.keystore. Add its SHA-1 in Firebase Console for Google Sign-In."
+            fi
+          fi
+          keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1:|SHA256:" || true
+          if [ ! -f app/google-services.json ]; then
+            echo "::error::app/google-services.json missing in repo! Push app/google-services.json from AI Studio to GitHub so Firebase works and the build succeeds."
+            exit 1
+          fi
+          chmod +x gradlew
 
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: ./gradlew :app:assembleDebug --no-configuration-cache --stacktrace
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload RJ Assistant APK
+        uses: actions/upload-artifact@v4
         with:
           name: RJ-Assistant-APK
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

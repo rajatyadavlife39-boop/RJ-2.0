@@ -58,6 +58,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.core.PreferencesStore
 import com.example.core.attemptAutoSignIn
 import com.example.core.configureAppCheck
+import com.example.core.getInstalledApkSha1
 import com.example.core.signOutFromGoogle
 import com.example.data.RJRepository
 import com.example.ui.RJViewModel
@@ -69,9 +70,20 @@ import com.example.ui.theme.AppThemeMode
 import com.example.ui.theme.RJAssistantTheme
 import com.example.voice.WakeWordService
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -104,53 +116,76 @@ class MainActivity : ComponentActivity() {
             val prefsStore = remember(context) { PreferencesStore(context.applicationContext) }
             val localTheme by prefsStore.themeModeFlow.collectAsStateWithLifecycle(initialValue = AppThemeMode.DARK)
             val scope = rememberCoroutineScope()
-            val credentialManager = remember(context) { CredentialManager.create(context) }
 
-            var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-            var autoSignInChecked by remember { mutableStateOf(false) }
-
-            DisposableEffect(Unit) {
-                val listener = FirebaseAuth.AuthStateListener { auth ->
-                    currentUser = auth.currentUser
-                }
-                Firebase.auth.addAuthStateListener(listener)
-                onDispose { Firebase.auth.removeAuthStateListener(listener) }
-            }
-
-            LaunchedEffect(Unit) {
-                if (!autoSignInChecked && currentUser == null) {
-                    autoSignInChecked = true
-                    attemptAutoSignIn(
-                        context = context,
-                        credentialManager = credentialManager,
-                        onAuthSuccess = { currentUser = Firebase.auth.currentUser },
-                        onUnauthenticated = {},
-                        scope = scope
-                    )
+            val firebaseReady = remember(context) {
+                try {
+                    if (FirebaseApp.getApps(context).isEmpty()) {
+                        FirebaseApp.initializeApp(context) != null
+                    } else {
+                        true
+                    }
+                } catch (_: Exception) {
+                    false
                 }
             }
 
             RJAssistantTheme(themeMode = localTheme) {
-                val user = currentUser
-                if (user == null) {
-                    AuthScreen(
-                        themeMode = localTheme,
-                        onToggleTheme = {
-                            val next = if (localTheme == AppThemeMode.LIGHT) AppThemeMode.DARK else AppThemeMode.LIGHT
-                            scope.launch { prefsStore.setThemeMode(next) }
-                        },
-                        onAuthSuccess = {
-                            currentUser = Firebase.auth.currentUser
-                        }
-                    )
+                if (!firebaseReady) {
+                    FirebaseConfigMissingScreen()
                 } else {
-                    val uid = user.uid
-                    key(uid) {
-                        val db = remember(context) {
-                            FirebaseFirestore.getInstance(
-                                context.applicationContext.getString(R.string.firestore_database_id)
+                    val credentialManager = remember(context) { CredentialManager.create(context) }
+                    var currentUser by remember {
+                        mutableStateOf(
+                            try {
+                                Firebase.auth.currentUser
+                            } catch (_: Exception) {
+                                null
+                            }
+                        )
+                    }
+                    var autoSignInChecked by remember { mutableStateOf(false) }
+
+                    DisposableEffect(Unit) {
+                        val listener = FirebaseAuth.AuthStateListener { auth ->
+                            currentUser = auth.currentUser
+                        }
+                        Firebase.auth.addAuthStateListener(listener)
+                        onDispose { Firebase.auth.removeAuthStateListener(listener) }
+                    }
+
+                    LaunchedEffect(Unit) {
+                        if (!autoSignInChecked && currentUser == null) {
+                            autoSignInChecked = true
+                            attemptAutoSignIn(
+                                context = context,
+                                credentialManager = credentialManager,
+                                onAuthSuccess = { currentUser = Firebase.auth.currentUser },
+                                onUnauthenticated = {},
+                                scope = scope
                             )
                         }
+                    }
+
+                    val user = currentUser
+                    if (user == null) {
+                        AuthScreen(
+                            themeMode = localTheme,
+                            onToggleTheme = {
+                                val next = if (localTheme == AppThemeMode.LIGHT) AppThemeMode.DARK else AppThemeMode.LIGHT
+                                scope.launch { prefsStore.setThemeMode(next) }
+                            },
+                            onAuthSuccess = {
+                                currentUser = Firebase.auth.currentUser
+                            }
+                        )
+                    } else {
+                        val uid = user.uid
+                        key(uid) {
+                            val db = remember(context) {
+                                FirebaseFirestore.getInstance(
+                                    context.applicationContext.getString(R.string.firestore_database_id)
+                                )
+                            }
                         val repository = remember(db) { RJRepository(db) }
                         val rjViewModel: RJViewModel = viewModel(
                             key = uid,
@@ -186,6 +221,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         )
+                        }
                     }
                 }
             }
@@ -368,6 +404,51 @@ private fun RJAppShell(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FirebaseConfigMissingScreen() {
+    val context = LocalContext.current
+    val apkSha1 = remember(context) { getInstalledApkSha1(context) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            color = MaterialTheme.colorScheme.errorContainer,
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "Firebase Config Missing",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = "Is APK mein Firebase config (app/google-services.json + google-services plugin) properly include nahi hui hai. GitHub se rebuild karne se pehle latest build.gradle.kts, strings.xml aur app/google-services.json push karein.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "APK SHA-1:\n$apkSha1",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    textAlign = TextAlign.Center
+                )
             }
         }
     }

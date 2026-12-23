@@ -81,5 +81,4 @@
     <!-- Safety / Confirmation -->
     <string name="safety_blocked_badge">Suraksha Block</string>
     <string name="confirm_gate_title">Confirm karein</string>
-<string name="default_web_client_id">placeholder</string> 
 </resources>
