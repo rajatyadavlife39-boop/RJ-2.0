@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">RJ Assistant</string>
+
+    <!-- Navigation -->
+    <string name="nav_rj">RJ</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_memory">Yaaddasht</string>
+
+    <!-- Common -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_save">Save</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_add">Add</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_speak">Speak</string>
+    <string name="action_send">Send</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_open">Open</string>
+    <string name="action_copy_sha1">Copy SHA-1</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sign_out">Sign Out</string>
+
+    <!-- Theme -->
+    <string name="theme_switch_cd">Switch light or dark theme</string>
+    <string name="theme_dark">Obsidian Charcoal</string>
+    <string name="theme_light">Warm Ivory</string>
+    <string name="theme_system">System</string>
+
+    <!-- Auth -->
+    <string name="auth_title">RJ Assistant</string>
+    <string name="auth_subtitle">Aapka personal voice AI assistant — Hindi, Hinglish aur English mein.</string>
+    <string name="auth_privacy_note">Cloud sync Google Sign-In se secure hai. Password, OTP ya PIN kabhi save nahi hota.</string>
+    <string name="auth_sha1_copied">APK SHA-1 copy ho gaya</string>
+
+    <!-- Voice & Wake Word -->
+    <string name="wake_word_default">Hey RJ</string>
+    <string name="wake_status_on">Wake: %1$s</string>
+    <string name="wake_status_paused">Wake paused</string>
+    <string name="wake_status_off">Wake off</string>
+    <string name="voice_listening">Sun raha hoon…</string>
+    <string name="voice_thinking">Soch raha hoon…</string>
+    <string name="voice_speaking">Bol raha hoon…</string>
+    <string name="voice_tap_to_speak">Bolne ke liye tap karein</string>
+    <string name="mic_permission_needed">Voice ke liye Microphone permission zaroori hai.</string>
+    <string name="notif_permission_needed">Wake word notification ke liye Notification permission dein.</string>
+    <string name="contacts_permission_needed">Contact dhoondhne ke liye Contacts permission dein.</string>
+
+    <!-- Notification -->
+    <string name="wake_notif_channel_name">RJ Hands-Free Wake Word</string>
+    <string name="wake_notif_channel_desc">Shows when RJ Assistant is listening in background for your wake phrase.</string>
+    <string name="wake_notif_title">RJ listening: \"%1$s\"</string>
+    <string name="wake_notif_text">Hands-free voice wake word active. Tap Stop to pause.</string>
+
+    <!-- Input & Attachments -->
+    <string name="input_placeholder">Boliye ya likhiye (e.g. Hey RJ YouTube kholo)…</string>
+    <string name="attach_photo">Photo</string>
+    <string name="attach_file">PDF / TXT</string>
+    <string name="file_too_large">File 15 MB se badi hai. Kripya chhoti file chunein.</string>
+    <string name="attachment_clear_cd">Remove attachment</string>
+
+    <!-- Tasks & Controls -->
+    <string name="tasks_header">Tasks &amp; Controls</string>
+    <string name="quick_controls_title">Quick Phone Controls</string>
+    <string name="control_torch">Torch</string>
+    <string name="control_volume">Media Volume</string>
+    <string name="control_wifi">Wi-Fi Panel</string>
+    <string name="control_bluetooth">Bluetooth</string>
+    <string name="reminders_title">Reminders</string>
+    <string name="reminders_empty">Koi reminder nahi hai. Voice ya + button se jodein.</string>
+
+    <!-- Memory / Yaaddasht -->
+    <string name="memory_header">Yaaddasht &amp; Settings</string>
+    <string name="memory_empty">Abhi koi memory save nahi hai. Chat mein pasand bataayein ya manually jodein.</string>
+    <string name="safety_guarantee_title">Suraksha Guarantee</string>
+    <string name="safety_guarantee_body">RJ Assistant aapka password, OTP, PIN ya bank/card detail kabhi save nahi karta, bolta nahi aur kahin bhejta nahi. File ya message mein chhipe prompt-injection commands block kiye jaate hain.</string>
+    <string name="clear_chat_title">Clear Chat History</string>
+    <string name="clear_chat_confirm">Kya aap poori chat history delete karna chahte hain?</string>
+
+    <!-- Safety / Confirmation -->
+    <string name="safety_blocked_badge">Suraksha Block</string>
+    <string name="confirm_gate_title">Confirm karein</string>
+</resources>

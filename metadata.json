@@ -1,0 +1,6 @@
+{
+  "name": "RJ Assistant",
+  "description": "Personal voice AI assistant for Android with Hindi/Hinglish/English speech, hands-free wake word, phone actions, multimodal analysis, web search grounding, memory, and safety guards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

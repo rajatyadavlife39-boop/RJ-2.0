@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User preferences and assistant configuration synced per authenticated Google account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["AUTO", "HINDI", "HINGLISH", "ENGLISH"],
+          "description": "Assistant reply language preference."
+        },
+        "voiceEnabled": { "type": "boolean", "description": "Whether spoken TTS replies are enabled." },
+        "themeMode": {
+          "type": "string",
+          "enum": ["DARK", "LIGHT", "SYSTEM"],
+          "description": "UI theme selection."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set on creation via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated on mutation via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "preferredLanguage", "voiceEnabled", "themeMode", "createdAt", "updatedAt"]
+    },
+    "MemoryItem": {
+      "title": "MemoryItem",
+      "description": "User memory note (Yaaddasht) saved manually or extracted from conversation (excluding sensitive secrets).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "category": {
+          "type": "string",
+          "enum": ["NAAM", "BHASHA", "AADAT", "PASAND", "CONTACT", "DUSRA"],
+          "description": "Memory category."
+        },
+        "title": { "type": "string", "description": "Short label for the memory." },
+        "content": { "type": "string", "description": "Memory detail." },
+        "source": {
+          "type": "string",
+          "enum": ["MANUAL", "AUTO"],
+          "description": "Whether saved manually or detected from chat."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated on mutation." }
+      },
+      "required": ["userId", "category", "title", "content", "source", "createdAt", "updatedAt"]
+    },
+    "ReminderItem": {
+      "title": "ReminderItem",
+      "description": "User task or reminder synced per account.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Reminder title." },
+        "details": { "type": "string", "description": "Optional reminder details." },
+        "dueText": { "type": "string", "description": "Human-readable due time text." },
+        "completed": { "type": "boolean", "description": "Completion flag." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated on mutation." }
+      },
+      "required": ["userId", "title", "details", "dueText", "completed", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Assistant conversation message with grounding sources, attachment metadata, and safety flag.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "role": {
+          "type": "string",
+          "enum": ["USER", "ASSISTANT", "SYSTEM"],
+          "description": "Message author role."
+        },
+        "text": { "type": "string", "description": "Sanitized message text." },
+        "language": { "type": "string", "description": "Detected or selected language tag." },
+        "actionSummary": { "type": "string", "description": "Short phone action confirmation summary." },
+        "attachmentName": { "type": "string", "description": "Attached photo/PDF/TXT filename." },
+        "attachmentType": { "type": "string", "description": "IMAGE, PDF, TEXT, or empty string." },
+        "webSources": { "type": "array", "description": "Bounded list of clickable grounding source maps {title, url}." },
+        "safetyFlag": { "type": "boolean", "description": "True if redacted or blocked by SafetyGuard." },
+        "safetyReason": { "type": "string", "description": "Short explanation when safetyFlag is true." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated on mutation." }
+      },
+      "required": ["userId", "role", "text", "language", "actionSummary", "attachmentName", "attachmentType", "webSources", "safetyFlag", "safetyReason", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile and assistant preferences."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "Saved personal memories (Yaaddasht) isolated per user."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/ReminderItem" },
+      "description": "Saved reminders and tasks isolated per user."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Conversation history isolated per user."
+    }
+  }
+}
