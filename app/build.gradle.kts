@@ -16,6 +16,7 @@ android {
     applicationId = "com.aistudio.rjassistant.kxmvqr"
     minSdk = 24
     targetSdk = 37
+    ndkVersion = 25.1.8937393
     versionCode = 1
     versionName = "1.0"
 
